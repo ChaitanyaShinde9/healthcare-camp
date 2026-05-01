@@ -1,0 +1,209 @@
+{
+  "info": {
+    "name": "MediCamp — Healthcare Camp API",
+    "_postman_id": "medicamp-api-v1",
+    "description": "Complete API collection for the MediCamp Healthcare Camp Management System.\n\nSetup:\n1. Set `baseUrl` variable to `http://localhost:5000/api`\n2. Register or login first — token is auto-saved\n3. All protected routes use Bearer token automatically",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "patientId", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "medicineId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [{ "listen": "test", "script": { "exec": ["if(pm.response.code===201){pm.collectionVariables.set('token',pm.response.json().token);}"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Camp Admin\",\n  \"email\": \"admin@ngo.org\",\n  \"password\": \"password123\",\n  \"role\": \"admin\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": ["if(pm.response.code===200){pm.collectionVariables.set('token',pm.response.json().token);}"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@ngo.org\",\n  \"password\": \"password123\"\n}" }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" }
+        },
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "🫀 Patients",
+      "item": [
+        {
+          "name": "List All Patients",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/patients?limit=20&page=1", "query": [
+            { "key": "limit", "value": "20" },
+            { "key": "page", "value": "1" },
+            { "key": "status", "value": "Waiting", "disabled": true },
+            { "key": "search", "value": "Ravi", "disabled": true },
+            { "key": "date", "value": "2025-01-15", "disabled": true }
+          ]}}
+        },
+        {
+          "name": "Register Patient",
+          "event": [{ "listen": "test", "script": { "exec": ["if(pm.response.code===201){pm.collectionVariables.set('patientId',pm.response.json().data._id);}"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/patients",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ravi Kumar\",\n  \"age\": 45,\n  \"gender\": \"Male\",\n  \"phone\": \"9876543210\",\n  \"village\": \"Dharampur\",\n  \"address\": \"Village Dharampur, Near School, Dist. Nanded\",\n  \"chiefComplaint\": \"Fever and body ache for 3 days\",\n  \"vitals\": {\n    \"bloodPressure\": \"130/85 mmHg\",\n    \"temperature\": \"101.2 F\",\n    \"pulse\": 88,\n    \"weight\": 68,\n    \"height\": 170,\n    \"oxygenSaturation\": 97\n  }\n}" }
+          }
+        },
+        {
+          "name": "Get Patient by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/patients/{{patientId}}" }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/patients/{{patientId}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"address\": \"Updated address, Village Dharampur\",\n  \"notes\": \"Patient has allergy to Penicillin\"\n}" }
+          }
+        },
+        {
+          "name": "Assign Doctor to Patient",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/patients/{{patientId}}/assign-doctor",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": \"{{doctorId}}\"\n}" }
+          }
+        },
+        {
+          "name": "Add Prescription",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/patients/{{patientId}}/prescribe",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"diagnosis\": \"Viral fever with myalgia\",\n  \"notes\": \"Advised rest, plenty of fluids. Follow up in 5 days if no improvement.\",\n  \"prescriptions\": [\n    {\n      \"medicine\": \"{{medicineId}}\",\n      \"medicineName\": \"Paracetamol 500mg\",\n      \"dosage\": \"500mg\",\n      \"frequency\": \"Thrice daily\",\n      \"duration\": \"5 days\",\n      \"quantity\": 15\n    }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Discharge Patient",
+          "request": { "method": "PUT", "url": "{{baseUrl}}/patients/{{patientId}}/discharge" }
+        },
+        {
+          "name": "Patient Stats Summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/patients/stats/summary" }
+        }
+      ]
+    },
+    {
+      "name": "⚕ Doctors",
+      "item": [
+        {
+          "name": "List All Doctors",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/doctors", "query": [{ "key": "available", "value": "true", "disabled": true }] } }
+        },
+        {
+          "name": "Add Doctor",
+          "event": [{ "listen": "test", "script": { "exec": ["if(pm.response.code===201){pm.collectionVariables.set('doctorId',pm.response.json().data._id);}"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/doctors",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dr. Anita Desai\",\n  \"specialization\": \"General Medicine\",\n  \"phone\": \"9123456789\",\n  \"registrationNumber\": \"MH-12345\",\n  \"isAvailable\": true\n}" }
+          }
+        },
+        {
+          "name": "Get Doctor by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/doctors/{{doctorId}}" }
+        },
+        {
+          "name": "Update Doctor",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/doctors/{{doctorId}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"isAvailable\": false\n}" }
+          }
+        },
+        {
+          "name": "Toggle Doctor Availability",
+          "request": { "method": "PUT", "url": "{{baseUrl}}/doctors/{{doctorId}}/toggle-availability" }
+        },
+        {
+          "name": "Delete Doctor",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/doctors/{{doctorId}}" }
+        }
+      ]
+    },
+    {
+      "name": "💊 Medicines",
+      "item": [
+        {
+          "name": "List All Medicines",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/medicines", "query": [
+            { "key": "category", "value": "Antibiotic", "disabled": true },
+            { "key": "lowStock", "value": "true", "disabled": true },
+            { "key": "search", "value": "Paracetamol", "disabled": true }
+          ]}}
+        },
+        {
+          "name": "Add Medicine",
+          "event": [{ "listen": "test", "script": { "exec": ["if(pm.response.code===201){pm.collectionVariables.set('medicineId',pm.response.json().data._id);}"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/medicines",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Paracetamol 500mg\",\n  \"genericName\": \"Acetaminophen\",\n  \"category\": \"Analgesic\",\n  \"unit\": \"Tablets\",\n  \"stockQuantity\": 500,\n  \"minimumStockAlert\": 50,\n  \"batchNumber\": \"PCM-2024-001\",\n  \"expiryDate\": \"2026-12-31\",\n  \"donatedBy\": \"Cipla Foundation\",\n  \"notes\": \"Store in cool dry place\"\n}" }
+          }
+        },
+        {
+          "name": "Get Medicine by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/medicines/{{medicineId}}" }
+        },
+        {
+          "name": "Update Medicine",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/medicines/{{medicineId}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"minimumStockAlert\": 100,\n  \"notes\": \"Updated storage notes\"\n}" }
+          }
+        },
+        {
+          "name": "Restock Medicine",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/medicines/{{medicineId}}/restock",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 200,\n  \"batchNumber\": \"PCM-2024-002\",\n  \"expiryDate\": \"2027-06-30\",\n  \"donatedBy\": \"Jan Aushadhi Scheme\"\n}" }
+          }
+        },
+        {
+          "name": "Inventory Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/medicines/stats/inventory" }
+        },
+        {
+          "name": "Deactivate Medicine",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/medicines/{{medicineId}}" }
+        }
+      ]
+    }
+  ]
+}
